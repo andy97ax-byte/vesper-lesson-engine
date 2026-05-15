@@ -1,0 +1,559 @@
+{
+  "lesson_id": "MATE1A_K1_B1_L1",
+  "subject": "matematik_1",
+  "title": "Förlängning och förkortning av bråk",
+  "knowledge_tags": ["algebraic_manipulation", "proportional_reasoning", "logical_precision"],
+  "course_weight": 1.0,
+  "prerequisites": [],
+  "revisited_in": ["MATE2A_K1_B1_L1"],
+
+  "vesper_briefing": {
+    "pose": "reading",
+    "text": "Om du skär en pizza i fyra bitar och äter två, eller skär den i åtta bitar och äter fyra — har du ätit mer pizza i det andra fallet?"
+  },
+
+  "theory_content": [
+    {
+      "type": "text",
+      "content": "Att förlänga eller förkorta ett bråk förändrar inte dess värde. Det förändrar bara hur det är uppdelat. Precis som pizzan — färre, större bitar är samma mängd som fler, mindre bitar.",
+      "vesper_cue": "Tänk på pizzan. Samma mängd, olika uppdelning. Det är hela grejen med bråk.",
+      "key_terms": [],
+      "step_id": "text_intro"
+    },
+    {
+      "type": "visual",
+      "concept_id": "fraction_circle",
+      "fractions": ["2/4", "4/8"],
+      "caption": "Samma mängd — olika uppdelning",
+      "show_labels": true,
+      "vesper_cue": "Titta på cirklarna. Lika stor del är markerad i båda — trots att de är uppdelade olika.",
+      "step_id": "visual_pizza"
+    },
+    {
+      "type": "text",
+      "content": "För att förkorta ett bråk maximalt behöver du hitta SGD — Största Gemensamma Divisorn — det vill säga det största tal som delar jämnt in i båda talen. En divisor är ett tal som delar jämnt in i ett annat. Metoden: lista alla divisorer för täljaren och nämnaren, och hitta den största de har gemensamt.",
+      "vesper_cue": "SGD är målet. Faktorlistning är verktyget. Kom ihåg: vi letar efter det STÖRSTA gemensamma talet.",
+      "key_terms": ["SGD", "divisor"],
+      "step_id": "text_sgd"
+    },
+    {
+      "type": "formula",
+      "latex": "\\frac{a}{b} = \\frac{a \\div c}{b \\div c} \\quad \\text{där } c = \\text{SGD}",
+      "vesper_cue": "Täljare och nämnare delas med samma tal. Värdet förändras inte — bara hur bråket ser ut.",
+      "step_id": "formula_rule"
+    },
+    {
+      "type": "transformation",
+      "layout": "vertical",
+      "caption": "Hur hittar du rätt tal att dela med?",
+      "vesper_cue": "Varje steg har ett enda budskap. Följ med — metoden är densamma varje gång.",
+      "step_id": "transformation_main",
+      "concept_check": {
+        "question": "Varför ändrar förkortning inte bråkets värde?",
+        "pose": "math_checkpoint",
+        "options": [
+          {
+            "text": "För att täljare och nämnare delas med samma tal — kvoten förblir densamma",
+            "correct": true,
+            "response": "Exakt. Det är proportionalitetsprincipen. 12/16 och 3/4 är två sätt att skriva samma relation."
+          },
+          {
+            "text": "För att bråket representerar samma punkt på tallinjen",
+            "correct": false,
+            "response": "Det stämmer att punkten är densamma — men förklaringen är att kvoten täljare/nämnare är oförändrad när båda delas med samma tal."
+          }
+        ]
+      },
+      "steps": [
+        {
+          "step_id": "step_fraction",
+          "caption": "Vårt bråk att förkorta",
+          "expression": {
+            "latex": "\\frac{12}{16}",
+            "terms": [
+              { "id": "numerator", "latex": "12" },
+              { "id": "denominator", "latex": "16" }
+            ]
+          },
+          "highlights": [
+            { "target_id": "numerator", "color": "blue" },
+            { "target_id": "denominator", "color": "muted" }
+          ],
+          "annotations": [
+            { "text": "Täljaren", "pointer_to": "numerator", "position": "top" },
+            { "text": "Nämnaren", "pointer_to": "denominator", "position": "bottom" }
+          ]
+        },
+        {
+          "step_id": "step_factors_12",
+          "caption": "Vad delar 12? Lista alla divisorer",
+          "predict_before_reveal": {
+            "prompt": "Innan vi listar — vilket av dessa tal delar INTE jämnt in i 12?",
+            "options": [
+              {
+                "text": "4",
+                "correct": false,
+                "response": "4 delar jämnt in i 12. 12 ÷ 4 = 3 — inget rest."
+              },
+              {
+                "text": "5",
+                "correct": true,
+                "response": "Rätt. 12 ÷ 5 = 2,4 — inte ett heltal. 5 är inte en divisor för 12."
+              },
+              {
+                "text": "6",
+                "correct": false,
+                "response": "6 delar jämnt in i 12. 12 ÷ 6 = 2 — inget rest."
+              }
+            ]
+          },
+          "expression": {
+            "latex": "12: 1, 2, 3, \\mathbf{4}, 6, 12",
+            "terms": [{ "id": "factor12", "latex": "4" }]
+          },
+          "highlights": [{ "target_id": "factor12", "color": "saffron" }],
+          "annotations": [{ "text": "Vad delar 12?", "pointer_to": "factor12", "position": "top" }]
+        },
+        {
+          "step_id": "step_factors_16",
+          "caption": "Vad delar 16? Lista alla divisorer",
+          "expression": {
+            "latex": "16: 1, 2, \\mathbf{4}, 8, 16",
+            "terms": [{ "id": "factor16", "latex": "4" }]
+          },
+          "highlights": [{ "target_id": "factor16", "color": "saffron" }],
+          "annotations": [{ "text": "Vad delar 16?", "pointer_to": "factor16", "position": "top" }]
+        },
+        {
+          "step_id": "step_sgd",
+          "caption": "Störst gemensamt — det är SGD",
+          "expression": {
+            "latex": "\\text{SGD}(12, 16) = 4",
+            "terms": [{ "id": "sgd_value", "latex": "4" }]
+          },
+          "highlights": [{ "target_id": "sgd_value", "color": "saffron", "outline": "circle" }],
+          "annotations": [{ "text": "Störst på båda listorna", "pointer_to": "sgd_value", "position": "top" }]
+        },
+        {
+          "step_id": "step_division",
+          "caption": "Dela täljare och nämnare med SGD",
+          "fade_level": 1,
+          "expression": {
+            "latex": "\\frac{12 \\div \\square}{16 \\div \\square}",
+            "terms": [{ "id": "division", "latex": "4" }]
+          },
+          "highlights": [{ "target_id": "division", "color": "saffron" }],
+          "annotations": [{ "text": "Fyll i SGD", "pointer_to": "division", "position": "top" }]
+        },
+        {
+          "step_id": "step_result",
+          "caption": "Förenklat — SGD(3,4) = 1, kan inte förkortas mer",
+          "expression": {
+            "latex": "\\frac{3}{4}",
+            "terms": [{ "id": "result", "latex": "\\frac{3}{4}" }]
+          },
+          "highlights": [{ "target_id": "result", "color": "saffron", "outline": "circle" }]
+        }
+      ]
+    },
+    {
+      "type": "scaffolded_practice",
+      "vesper_cue": "Nu provar du metoden — men ett steg i taget. Fyll i det som saknas.",
+      "problem": "Förkorta $\\frac{6}{9}$ med SGD-metoden",
+      "step_id": "scaffolded_main",
+      "steps": [
+        {
+          "expression": "6: 1, 2, __, 6",
+          "blank": { "position": 2, "answer": "3" },
+          "caption": "Lista divisorer för 6 — vad saknas?"
+        },
+        {
+          "expression": "9: 1, __, 9",
+          "blank": { "position": 1, "answer": "3" },
+          "caption": "Lista divisorer för 9 — vad saknas?"
+        },
+        {
+          "expression": "SGD(6, 9) = __",
+          "blank": { "position": 0, "answer": "3" },
+          "caption": "Vilket är det största gemensamma talet?"
+        },
+        {
+          "expression": "6 ÷ 3 = __ och 9 ÷ 3 = __",
+          "blank": { "position": 0, "answer": "2" },
+          "caption": "Dela täljare och nämnare med SGD"
+        }
+      ]
+    }
+  ],
+
+  "interaction": {
+    "type": "calculation",
+    "access_tier": "free",
+    "default_grade": "E",
+
+    "grade_variants": {
+      "E": {
+        "vesper_cue": "Nu är det din tur. Samma metod — men nya tal. Börja med att lista divisorer.",
+        "problem": "Förkorta bråket $\\frac{8}{12}$ så långt som möjligt. Skriv svaret i bråkform.",
+        "input_hint": "t.ex. 2/3",
+        "practice_variants": [
+          {
+            "problem": "Förkorta bråket $\\frac{6}{9}$ så långt som möjligt.",
+            "expected_answer": { "value": "2/3", "regex_accept": "^2\\s*\\/\\s*3$" }
+          },
+          {
+            "problem": "Förkorta bråket $\\frac{10}{15}$ så långt som möjligt.",
+            "expected_answer": { "value": "2/3", "regex_accept": "^2\\s*\\/\\s*3$" }
+          }
+        ],
+        "hints": [
+          {
+            "text": "Minns du SGD — Största Gemensamma Divisorn? Börja med att lista alla tal som delar jämnt in i 8.",
+            "pose": "math_factor_list",
+            "mastery_cost": 0.1
+          },
+          {
+            "text": "8 är delbart med 1, 2, 4 och 8. Gör nu samma sak för 12 — vilka tal delar jämnt in i 12?",
+            "pose": "pointing",
+            "mastery_cost": 0.2
+          },
+          {
+            "text": "12 är delbart med 1, 2, 3, 4, 6 och 12. Vilket är det största talet som finns på båda listorna? Det är SGD.",
+            "pose": "listening",
+            "mastery_cost": 0.3
+          }
+        ],
+        "expected_answer": {
+          "type": "exact_match",
+          "value": "2/3",
+          "regex_accept": "^2\\s*\\/\\s*3$",
+          "success_feedback": {
+            "pose": "math_discovery",
+            "text": "SGD(8,12) = 4. Du delade täljare och nämnare med 4 och fick 2/3. Den metoden funkar på alla bråk."
+          }
+        },
+        "reflection_question": {
+          "pose": "math_checkpoint",
+          "text": "Om bråket hade varit $\\frac{15}{20}$ istället — vad hade du gjort först?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Listat divisorer för 15 och 20 och hittat SGD",
+              "correct": true,
+              "response": "Precis. SGD(15,20) = 5 och svaret hade blivit 3/4. Du har lärt dig verktyget, inte bara svaret.",
+              "pose": "math_discovery",
+              "mastery_bonus": 0.2
+            },
+            {
+              "id": "B",
+              "text": "Delat täljaren med 5 och lämnat nämnaren",
+              "correct": false,
+              "response": "Täljare och nämnare måste delas med exakt samma tal — annars ändras bråkets värde.",
+              "pose": "math_error_caught",
+              "mastery_bonus": 0
+            },
+            {
+              "id": "C",
+              "text": "Delat med 2 eftersom båda talen är jämna",
+              "correct": false,
+              "response": "Det hade fungerat som ett första steg — men SGD är 5, inte 2. Målet är alltid det största gemensamma direkt.",
+              "pose": "thinking",
+              "mastery_bonus": 0.1
+            }
+          ]
+        },
+        "level_up_prompt": {
+          "text": "Du satte den. Vill du testa med större tal på C-nivå?",
+          "pose": "math_connection",
+          "unlocks_grade": "C"
+        },
+        "idle_trigger": {
+          "delay_seconds": 90,
+          "text": "Fastnat? Lista vad 8 är delbart med — börja där.",
+          "pose": "math_factor_list"
+        },
+        "misconceptions": [
+          {
+            "id": "MC1_ofullstandig",
+            "regex_match": "^4\\s*\\/\\s*6$",
+            "attempt_weight": 2,
+            "feedback": {
+              "pose": "pointing",
+              "text": "Du delade med 2 — bra start. Men går det att förkorta ytterligare? Lista vad 4 och 6 är delbara med."
+            }
+          },
+          {
+            "id": "MC2_bara_namnaren",
+            "regex_match": "^8\\s*\\/\\s*3$",
+            "attempt_weight": 3,
+            "feedback": {
+              "pose": "math_error_caught",
+              "text": "Nämnaren är delad men täljaren är orörd. Samma tal måste dela båda — vad händer om du delar 8 med samma tal?"
+            }
+          },
+          {
+            "id": "MC3_sgd_som_svar",
+            "regex_match": "^4$",
+            "attempt_weight": 3,
+            "feedback": {
+              "pose": "thinking",
+              "text": "4 är SGD — exakt rätt tal att dela med. Men svaret ska vara ett bråk. Vad händer om du delar både 8 och 12 med 4?"
+            }
+          },
+          {
+            "id": "MC4_decimal",
+            "regex_match": "^0[.,]6",
+            "attempt_weight": 1,
+            "feedback": {
+              "pose": "pointing",
+              "text": "Värdet stämmer, men uppgiften ber om bråkform. Kan du skriva samma tal med ett bråkstreck?"
+            }
+          }
+        ],
+        "default_fallback": {
+          "pose": "math_factor_list",
+          "text": "Lista alla tal som delar jämnt in i 8. Gör sedan samma för 12. Vilket är det största talet som finns på båda listorna?"
+        }
+      },
+
+      "C": {
+        "vesper_cue": "Större tal — men exakt samma metod. Kan du hitta SGD direkt utan att lista varje steg?",
+        "problem": "Förkorta bråket $\\frac{36}{48}$ så långt som möjligt. Skriv svaret i bråkform.",
+        "input_hint": "t.ex. 3/4",
+        "practice_variants": [
+          {
+            "problem": "Förkorta bråket $\\frac{24}{32}$ så långt som möjligt.",
+            "expected_answer": { "value": "3/4", "regex_accept": "^3\\s*\\/\\s*4$" }
+          },
+          {
+            "problem": "Förkorta bråket $\\frac{45}{60}$ så långt som möjligt.",
+            "expected_answer": { "value": "3/4", "regex_accept": "^3\\s*\\/\\s*4$" }
+          }
+        ],
+        "hints": [
+          {
+            "text": "Börja med att lista vad 36 är delbart med. Det finns fler tal än du tror.",
+            "pose": "math_factor_list",
+            "mastery_cost": 0.1
+          },
+          {
+            "text": "36 är delbart med 1, 2, 3, 4, 6, 9, 12, 18 och 36. Gör nu samma för 48.",
+            "pose": "pointing",
+            "mastery_cost": 0.2
+          },
+          {
+            "text": "48 är delbart med 1, 2, 3, 4, 6, 8, 12, 16, 24 och 48. Vilket är det största gemensamma?",
+            "pose": "listening",
+            "mastery_cost": 0.3
+          }
+        ],
+        "expected_answer": {
+          "type": "exact_match",
+          "value": "3/4",
+          "regex_accept": "^3\\s*\\/\\s*4$",
+          "success_feedback": {
+            "pose": "math_discovery",
+            "text": "SGD(36,48) = 12. Delar du direkt med 12 kommer du till 3/4 på ett steg. Det är effektivt tänk."
+          }
+        },
+        "reflection_question": {
+          "pose": "math_checkpoint",
+          "text": "Om bråket hade varit $\\frac{24}{36}$ — vilket var det första du hade gjort?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Listat divisorer för 24 och 36 och hittat SGD direkt",
+              "correct": true,
+              "response": "Precis. SGD(24,36) = 12 och svaret hade blivit 2/3. Du ser mönstret.",
+              "pose": "math_discovery",
+              "mastery_bonus": 0.2
+            },
+            {
+              "id": "B",
+              "text": "Delat med 2 upprepat tills det inte går längre",
+              "correct": false,
+              "response": "Det fungerar till slut — men det tar många steg. SGD direkt är snabbare och säkrare på ett prov.",
+              "pose": "thinking",
+              "mastery_bonus": 0.1
+            },
+            {
+              "id": "C",
+              "text": "Delat bara nämnaren med det första talet jag kom på",
+              "correct": false,
+              "response": "Täljare och nämnare måste delas med samma tal — annars förändras bråkets värde. Det är grundregeln.",
+              "pose": "math_error_caught",
+              "mastery_bonus": 0
+            }
+          ]
+        },
+        "level_up_prompt": {
+          "text": "Starkt. Vill du testa med algebraiska uttryck på A-nivå?",
+          "pose": "math_connection",
+          "unlocks_grade": "A"
+        },
+        "idle_trigger": {
+          "delay_seconds": 90,
+          "text": "Stora tal kan kännas överväldigande. Lista multipler av 12 uppåt — när hittar du ett som också 36 och 48 delar?",
+          "pose": "math_factor_list"
+        },
+        "misconceptions": [
+          {
+            "id": "MC1_stannade_tidigt_C",
+            "regex_match": "^9\\s*\\/\\s*12$",
+            "attempt_weight": 2,
+            "feedback": {
+              "pose": "pointing",
+              "text": "Du förkortade, men inte fullt ut. Lista vad 9 och 12 är delbara med — finns det ett gemensamt tal kvar?"
+            }
+          },
+          {
+            "id": "MC2_delade_med_6_C",
+            "regex_match": "^6\\s*\\/\\s*8$",
+            "attempt_weight": 2,
+            "feedback": {
+              "pose": "thinking",
+              "text": "Du delade med 6 — nära. Men lista vad 6 och 8 är delbara med. Finns det ett större gemensamt tal?"
+            }
+          },
+          {
+            "id": "MC3_decimal_C",
+            "regex_match": "^0[.,]75$",
+            "attempt_weight": 1,
+            "feedback": {
+              "pose": "pointing",
+              "text": "Värdet stämmer, men uppgiften ber om bråkform. Skriv svaret med ett bråkstreck."
+            }
+          }
+        ],
+        "default_fallback": {
+          "pose": "math_factor_list",
+          "text": "Lista vad 36 och 48 är delbara med. Vilket är det största gemensamma talet?"
+        }
+      },
+
+      "A": {
+        "vesper_cue": "Nu är täljare och nämnare algebraiska uttryck. Samma metod — men du letar efter gemensamma bokstavsfaktorer. Tänk också på när uttrycket är definierat.",
+        "problem": "Förkorta uttrycket $\\frac{a^2b}{ab^2}$ så långt som möjligt. Ange också för vilka värden på a och b som uttrycket är definierat.",
+        "input_hint": "t.ex. a/b",
+        "step_down_prompt": {
+          "after_attempts": 2,
+          "text": "A-nivån är krävande. Vill du gå tillbaka till C-nivån och bygga upp därifrån?",
+          "pose": "listening",
+          "returns_to_grade": "C"
+        },
+        "hints": [
+          {
+            "text": "Skriv ut täljaren och nämnaren som enskilda faktorer. $a^2b$ betyder $a \\cdot a \\cdot b$. Vad betyder $ab^2$?",
+            "pose": "math_building_blocks",
+            "mastery_cost": 0.1
+          },
+          {
+            "text": "$ab^2$ betyder $a \\cdot b \\cdot b$. Täljaren är $a \\cdot a \\cdot b$ och nämnaren är $a \\cdot b \\cdot b$. Vilka faktorer finns i båda?",
+            "pose": "pointing",
+            "mastery_cost": 0.2
+          },
+          {
+            "text": "Både täljaren och nämnaren innehåller $a$ och $b$. Stryk dem — vad är kvar? Och när kan man inte dela med $a$ eller $b$?",
+            "pose": "listening",
+            "mastery_cost": 0.3
+          }
+        ],
+        "expected_answer": {
+          "type": "algebraic_equivalent",
+          "value": "a/b",
+          "regex_accept": "^a\\s*\\/\\s*b$",
+          "success_feedback": {
+            "pose": "math_discovery",
+            "text": "Precis. $a \\cdot a \\cdot b$ delat på $a \\cdot b \\cdot b$ — stryk $a$ och $b$, kvar blir $a/b$. Uttrycket kräver $a \\neq 0$ och $b \\neq 0$. Det är A-nivåtänk — att se när matematiken inte fungerar."
+          }
+        },
+        "reflection_question": {
+          "pose": "math_checkpoint",
+          "text": "Varför måste vi skriva att $a \\neq 0$ och $b \\neq 0$?",
+          "options": [
+            {
+              "id": "A",
+              "text": "För att division med noll är odefinierad i matematiken",
+              "correct": true,
+              "response": "Exakt. Om a eller b är noll delar vi med noll — och det är inte tillåtet. Att se dessa villkor automatiskt är kärnan i A-nivåtänk.",
+              "pose": "math_discovery",
+              "mastery_bonus": 0.2
+            },
+            {
+              "id": "B",
+              "text": "För att bråket annars blir negativt",
+              "correct": false,
+              "response": "Problemet är inte negativt värde — det är att division med noll inte har något definierat svar överhuvudtaget.",
+              "pose": "math_error_caught",
+              "mastery_bonus": 0
+            },
+            {
+              "id": "C",
+              "text": "För att uttrycket annars inte går att förkorta",
+              "correct": false,
+              "response": "Förkortningen påverkas inte av om a eller b är noll. Problemet är att nämnaren $ab^2$ blir noll — och då existerar inte bråket.",
+              "pose": "thinking",
+              "mastery_bonus": 0
+            }
+          ]
+        },
+        "idle_trigger": {
+          "delay_seconds": 90,
+          "text": "Ersätt a med 2 och b med 3 och räkna ut bråket. Gör sedan samma operation men behåll a och b.",
+          "pose": "math_building_blocks"
+        },
+        "misconceptions": [
+          {
+            "id": "MC1_en_variabel_A",
+            "regex_match": "^(a\\s*\\/\\s*b\\^2|a\\^2\\s*\\/\\s*b)$",
+            "attempt_weight": 3,
+            "feedback": {
+              "pose": "math_error_caught",
+              "text": "Du förkortade en variabel men inte den andra. Skriv ut alla faktorer som enskilda bokstäver — vad finns i både täljaren och nämnaren?"
+            }
+          },
+          {
+            "id": "MC2_fel_exponent_A",
+            "regex_match": "^a\\^2\\s*\\/\\s*b\\^2$",
+            "attempt_weight": 3,
+            "feedback": {
+              "pose": "thinking",
+              "text": "Exponenterna stämmer inte. Skriv ut $a^2b$ som $a \\cdot a \\cdot b$ och $ab^2$ som $a \\cdot b \\cdot b$. Vad kan du stryka?"
+            }
+          }
+        ],
+        "default_fallback": {
+          "pose": "math_building_blocks",
+          "text": "Skriv ut täljaren och nämnaren som enskilda faktorer. Vilka bokstavsfaktorer finns i båda?"
+        }
+      }
+    }
+  },
+
+  "completion": {
+    "pose": "math_connection",
+    "vesper_text": "Du har nu ett verktyg för att förkorta vilket bråk som helst. SGD — Största Gemensamma Divisorn — funkar varje gång, oavsett hur stora talen är.",
+    "mastery_per_grade": true
+  },
+
+  "mastery_delta": {
+    "success_on_first_try": 1.0,
+    "success_after_hint_1": 0.8,
+    "success_after_hint_2": 0.6,
+    "success_after_hint_3": 0.4,
+    "success_after_misconception": 0.5,
+    "reflection_bonus": 0.2,
+    "failure": -0.2,
+    "floor": 0.1
+  },
+
+  "cross_subject_links": [
+    {
+      "subject": "fysik_1",
+      "course": "Fysik 1",
+      "lesson_id": "FYS1_K2_B1_L3",
+      "one_line_hook": "Samma princip när du adderar sammansatta enheter som m/s och km/h.",
+      "tag": "proportional_reasoning"
+    }
+  ]
+}

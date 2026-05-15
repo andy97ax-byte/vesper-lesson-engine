@@ -1,0 +1,279 @@
+# Vesper.ai — Teknisk Brief: Lesson-Engine v1.0
+
+**För:** Claude Code (primär målmiljö) / Lovable
+**Version:** 1.0
+**Datum:** Maj 2026
+
+Detta dokument är en komplett teknisk specifikation för Vesper.ai:s lesson-engine. Målet är att bygga en interaktiv, deterministisk lektionsmotor i React/TypeScript som konsumerar JSON-filer (Schema v4.0) och renderar dem exakt enligt Vespers designsystem och pedagogiska principer.
+
+Denna brief innehåller alla nödvändiga arkitekturbeslut, datamodeller, styling-regler och logik för att bygga systemet rätt på första försöket.
+
+---
+
+## 1. Produktöversikt
+
+Lesson-enginen är kärnan i Vesper.ai. Den tar en strukturerad JSON-fil som input och omvandlar den till en sekventiell, interaktiv upplevelse för eleven.
+
+**Nyckelprinciper:**
+- **En sak i taget:** Ingen scrollning. Varje steg (scen) tar över hela skärmen (max 100vh).
+- **Inverterat tema:** Medan resten av appen använder mörkt tema ("Mossa Midnight"), använder lektionsvyn ett ljust tema ("Pergament") för maximal läsbarhet och fokus.
+- **Deterministisk:** All text, alla svar och alla ledtrådar kommer från JSON-filen. Systemet hårdkodar aldrig feedback.
+- **Mastery-driven:** Elevens prestation beräknas kontinuerligt och lagras per betygsnivå (E/C/A).
+
+**Målmiljö:**
+Primär stack är **Vite + React + TypeScript + Tailwind CSS + Framer Motion + KaTeX + Supabase JS**.
+För Claude Code är detta ett standard React-projekt. För import till Lovable ska projektet struktureras så att komponenter är fristående och lätta att kopiera över.
+
+---
+
+## 2. Teknisk Arkitektur
+
+### 2.1 State Management
+
+Lektionens tillstånd hanteras bäst med en centraliserad store (t.ex. Zustand eller React Context med en reducer).
+
+**Kärntillstånd (`LessonState`):**
+```typescript
+interface LessonState {
+  lessonId: string;
+  lessonData: LessonSchemaV4;
+  
+  // Navigation
+  currentPhase: 'BRIEFING' | 'TEORI' | 'TRANSFORMATION' | 'PRACTICE' | 'UPPGIFT' | 'REFLEKTION' | 'COMPLETION';
+  currentSceneIndex: number;
+  totalScenes: number;
+  canAdvance: boolean; // Styrs av scenspecifika villkor
+  
+  // Mastery & Progress
+  mastery: {
+    E: number;
+    C: number;
+    A: number;
+  };
+  hintsUsed: number;
+  attempts: number;
+  
+  // Actions
+  advanceScene: () => void;
+  goBack: () => void;
+  unlockAdvance: () => void;
+  recordAttempt: (isCorrect: boolean, isMisconception: boolean, hintCost: number) => void;
+}
+```
+
+### 2.2 Scen-generering (The Scene Pipeline)
+
+När JSON-filen laddas, "plattas" den ut till en linjär array av scener.
+För lektionen `MATE1A_K1_B1_L1` blir det 19 scener:
+
+1. **BRIEFING** (1 scen)
+2. **TEORI** (4 scener: text, visual, text, formula)
+3. **TRANSFORMATION** (6 scener: 5 transformation steps + 1 concept_check)
+4. **PRACTICE** (4 scener: 4 scaffolded steps)
+5. **UPPGIFT** (1 scen: interaction)
+6. **REFLEKTION** (1 scen: interaction.reflection_question)
+7. **COMPLETION** (1 scen)
+
+**Navigationsregler:**
+- `Nästa scen` är disabled tills scenens completion-villkor är uppfyllt.
+- `Tillbaka` är alltid tillgänglig utom på första scenen.
+- Tangentbord: `→` eller `Enter` för nästa (om upplåst), `←` för tillbaka, `1/2/3` för svarsalternativ.
+
+---
+
+## 3. Komponentspecifikationer
+
+Alla komponenter renderas i en `LessonContainer` som upptar hela skärmen (100vh) och centrerar innehållet.
+
+### 3.1 TransformationBlock
+Detta är motorns mest komplexa komponent. Renderar steg-för-steg matematiska transformationer.
+
+- **Layout:** Vertikal (`layout: "vertical"`). Centrerat på skärmen.
+- **Rendering:** Stor KaTeX för matematiska uttryck.
+- **Steg:** Avslöjas ett i taget. Nästa steg visas först när eleven klickat "Nästa" eller svarat rätt på en eventuell `predict_before_reveal`.
+- **Indikator:** Numrerad cirkel till vänster om varje steg. Det sista steget får en checkmark (✓).
+- **Caption:** Visas *under* uttrycket i Fraunces italic.
+
+### 3.2 PredictBeforeReveal
+Visas innan ett transformationssteg avslöjas.
+- **UI:** En fråga med svarsalternativ (knappar) renderade inline. Ingen scroll.
+- **Interaktion:** Eleven väljer ett svar. Vesper ger feedback via sin avatar.
+- **Timing:** Vid rätt svar, vänta 1200ms, fade-in sedan själva transformationssteget.
+
+### 3.3 FadeLevel
+Ett transformationssteg där eleven fyller i ett värde (`fade_level: 1`).
+- **UI:** Ett input-fält (`__` i JSON ersätts med en text-input) och en submit-knapp.
+- **Logik:** Eleven skriver in svar. Vid rätt fylls värdet i och får en checkmark. Vid fel visar Vesper en ledtråd.
+
+### 3.4 ConceptCheck
+Testar förståelse efter sista transformationssteget.
+- **UI:** Fråga med flervalsalternativ.
+- **Effekt:** Ingen påverkan på mastery. Krävs rätt svar för att gå vidare.
+
+### 3.5 ScaffoldedPractice
+Guidad övning.
+- **UI:** Samma visuella stil som `TransformationBlock`, men med input-fält (som `FadeLevel`) för varje steg.
+- **Effekt:** Ingen mastery_delta.
+
+### 3.6 Interaction (Uppgiftssidan)
+Huvuduppgiften där mastery beräknas.
+- **Layout:** Stor Fraunces-typografi dominerar. E/C/A-väljare (tabs) uppe till höger.
+- **Input:** Input-fält med KaTeX/matematiskt symbolverktyg.
+- **Hints:** Diskret panel/knapp som listar tillgängliga hints (t.ex. `VISA · -1`). Kostnaden (-1) motsvarar `mastery_cost * 10`.
+- **Feedback:** Vesper som 24px cirkulär avatar ger feedback inline vid fel svar (Misconception eller default fallback).
+
+### 3.7 ReflectionQuestion
+Visas efter att eleven löst Interaction-uppgiften.
+- **UI:** Flervalsfråga.
+- **Effekt:** Rätt svar ger `mastery_bonus`.
+
+### 3.8 CompletionView
+Sista scenen.
+- **UI:** Stor figur av Vesper. Lektionsspecifik text i stor Fraunces.
+- **Mastery Display:** Tre separata staplar (E, C, A) som visar uppnådd mastery.
+- **Rating:** Stjärnrating.
+- **CTA:** Knapp för att gå till nästa lektion eller tillbaka till dashboard.
+
+---
+
+## 4. Visuellt System (Tokens & Styling)
+
+Lektionsvyn använder ett **inverterat tema**. En `LessonThemeProvider` ska wrappa lektionsrouten (`/lesson/:id`) och overridea CSS-variablerna.
+
+### 4.1 Färg-Tokens (Lektionsvy)
+```css
+.lesson-theme {
+  --bg-canvas: #F2EBDD; /* Pergament */
+  --text-primary: #1C1A17; /* Kol */
+  --text-heading: #14201A; /* Mossa Deep */
+  --accent: #E5A951; /* Saffran */
+  --text-secondary: rgba(28, 26, 23, 0.65);
+  --border-default: rgba(28, 26, 23, 0.10);
+  --bg-elevated: #FAF5EA; /* Pergament Warm för input/kort */
+  
+  /* State */
+  --state-success: #3F6655; /* Mossa Light */
+  --state-error: #E07A6B;
+}
+```
+
+### 4.2 Typografi
+- **Rubriker & Matematik:** `Fraunces` (serif). Stor skala, mycket luft.
+- **Brödtext & UI:** `DM Sans` (sans-serif).
+- **Eyebrows & Meta:** `JetBrains Mono`.
+
+### 4.3 Animationer & Spacing
+- **Grid:** 4px-grid.
+- **Transition:** Default `180ms cubic-bezier(0.4, 0, 0.2, 1)`. Inga bouncy easings.
+- **Hover:** `translateY(-2px)` + border-färgskifte.
+
+### 4.4 Scenindikator
+- Placeras i topbaren.
+- Visar fas-grupper (BRIEFING, TEORI, TRANSFORMATION, PRACTICE, UPPGIFT, REFLEKTION, COMPLETION).
+- Aktiv fas indikeras med en saffrans-prick (`#E5A951`). Texten visar "03 / 06" för nuvarande scen inom fasen.
+
+---
+
+## 5. Vespers Röst och Avatar
+
+Vesper är systemets guide. I lektionsvyn gäller strikta regler:
+
+### 5.1 Visuell Representation
+- **Lektionsvy:** Vesper renderas **alltid** som en 24px cirkulär avatar (croppad från pose-bilden) placerad inline bredvid sin pratbubbla/feedback.
+- **Undantag:** I `BRIEFING` och `COMPLETION` scenerna får Vesper ta plats som en stor figur.
+
+### 5.2 Röstregler (Hard Rules)
+- **Källa:** All Vesper-text kommer från JSON. Hårdkoda *aldrig* feedback ("Bra jobbat!").
+- **Poser:** Posen bestäms av JSON-fältet `pose`.
+  - Vid misconception: `math_error_caught` eller `pointing`.
+  - Vid rätt svar: `math_discovery` eller `success`.
+  - Vid ledtråd: `math_factor_list` eller `listening`.
+- **Sokratisk:** Vesper ger aldrig rätt svar vid fel, utan ger en ledtråd eller ställer en fråga.
+
+---
+
+## 6. Mastery-Logik
+
+Mastery beräknas internt på en skala 0.0–1.0, men kostnader i UI visas multiplicerat med 10 (t.ex. `mastery_cost: 0.1` visas som `-1`).
+
+### 6.1 Formel
+```javascript
+const final_mastery = Math.max(
+  mastery_delta.floor,
+  (base_from_outcome + reflection_bonus - sum(hint_costs)) * course_weight
+);
+```
+
+**`base_from_outcome` värden (från JSON):**
+- `success_on_first_try`: 1.0
+- `success_after_hint_1`: 0.8
+- `success_after_hint_2`: 0.6
+- `success_after_hint_3`: 0.4
+- `success_after_misconception`: 0.5
+- `failure`: -0.2
+
+### 6.2 Databas (Supabase)
+Mastery sparas separat per betygsnivå (E/C/A).
+**Tabell: `user_mastery`**
+- `user_id` (uuid)
+- `lesson_id` (string)
+- `knowledge_tag` (string)
+- `grade` (enum: 'E', 'C', 'A')
+- `mastery_value` (float)
+- `attempts` (int)
+- `updated_at` (timestamp)
+
+---
+
+## 7. Felhantering och Edge Cases
+
+1. **Schema-validering:**
+   - Använd Zod för att validera JSON vid laddning.
+   - Om obligatoriska fält saknas: Blockera lektionen och visa "Lektionen kunde inte laddas — kontakta support."
+2. **Saknade valbara fält:**
+   - Om `predict_before_reveal`, `concept_check` eller `scaffolded_practice` saknas i JSON, hoppas scenen över tyst.
+3. **Offline / Supabase nere:**
+   - Spara mastery och telemetri i `localStorage` i en kö.
+   - Synka automatiskt när anslutningen återupprättas. Lektionen ska aldrig blockeras av nätverksfel.
+4. **Regex matchar inget:**
+   - Om elevens svar är fel och inte matchar någon definierad `misconception`, öka en felräknare.
+   - Efter 2 oklassificerade fel, trigga `default_fallback` från JSON.
+
+---
+
+## 8. Telemetri & Loggning
+
+Utöver mastery ska systemet logga events för analys. Inga fritextsvar från elever får sparas, endast klassificeringar.
+
+**Tabell: `lesson_events`**
+- `event_type`: 'lesson_started' | 'scene_entered' | 'predict_answered' | 'hint_revealed' | 'misconception_triggered' | 'answer_submitted' | 'lesson_completed' | 'feedback_clicked'
+- `lesson_id`
+- `step_id` (om tillämpligt)
+- `grade` (om tillämpligt)
+- `classification` (t.ex. 'correct', 'MC1_ofullstandig', 'unclassified_error')
+- `timestamp`
+
+---
+
+## 9. Testprotokoll (mot MATE1A_K1_B1_L1.json)
+
+För att verifiera att implementationen är korrekt, kör denna testsekvens:
+
+1. **Laddning:** Ladda lektionen. Verifiera att temat är ljust (Pergament) och att Briefing-scenen visas med stor Vesper.
+2. **Teori:** Klicka nästa. Verifiera att text, visual och formel renderas som separata scener.
+3. **Transformation:**
+   - Verifiera att uttrycket `12/16` visas centrerat.
+   - Stega fram till `step_factors_12`. Verifiera att `predict_before_reveal` stoppar progressionen.
+   - Svara "4" (fel). Verifiera att Vesper (24px avatar) ger feedback.
+   - Svara "5" (rätt). Verifiera att nästa steg fadear in efter 1200ms.
+   - Stega till `step_division` (fade_level 1). Verifiera att input-fält visas istället för `4`. Skriv in `4` och submitta.
+4. **Uppgift (Interaction):**
+   - Välj E-nivå. Skriv `4/6` (matchar `MC1_ofullstandig`).
+   - Verifiera att Vesper ger rätt misconception-feedback.
+   - Klicka på en Hint. Verifiera att UI visar `-1` och att logiken drar av `0.1` i mastery-beräkningen.
+   - Skriv `2/3` (rätt). Verifiera success-feedback.
+5. **Completion:**
+   - Gå till slutet. Verifiera att tre separata staplar (E, C, A) visas. E-stapeln ska ha ett värde beräknat enligt formeln (t.ex. `(0.5 + bonus - 0.1) * 1.0`). C och A ska vara tomma/0.
+
+---
+*Slut på brief.*
